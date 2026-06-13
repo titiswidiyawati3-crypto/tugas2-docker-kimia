@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Unsur Kimia | Titis Widiyawati</title>
+    <script src="https://cdn.plot.ly/plotly-3.0.1.min.js" charset="utf-8"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .stat-card h3 { color: #1a472a; margin-bottom: 10px; font-size: 1rem; }
+        .stat-card .value { font-size: 1.8rem; font-weight: bold; color: #333; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .chart-card h3 { color: #1a472a; margin-bottom: 15px; }
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+        }
+        @media (max-width: 768px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Dashboard Analisis Unsur Kimia</h1>
+        <div class="subtitle">Titis Widiyawati - 3325600087 | Analisis Tabel Periodik</div>
+
+        <div class="stats-grid" id="stats-container">
+            <div class="stat-card"><h3>Total Unsur</h3><div class="value">-</div></div>
+            <div class="stat-card"><h3>Rata-rata Jari-jari Atom</h3><div class="value">-</div></div>
+            <div class="stat-card"><h3>Unsur Paling Elektronegatif</h3><div class="value">-</div></div>
+            <div class="stat-card"><h3>Golongan Terbanyak</h3><div class="value">-</div></div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card"><h3>📊 Jari-jari Atom per Unsur</h3><div id="chart1"></div></div>
+            <div class="chart-card"><h3>⚡ Elektronegativitas vs Massa Atom</h3><div id="chart2"></div></div>
+            <div class="chart-card"><h3>🥧 Distribusi Golongan Unsur</h3><div id="chart3"></div></div>
+        </div>
+        <footer>Data diperbarui otomatis | Built with Flask + Docker + Plotly</footer>
+    </div>
+
+    <script>
+        async function loadData() {
+            const statsRes = await fetch('/api/statistik');
+            const stats = await statsRes.json();
+            const values = document.querySelectorAll('.stat-card .value');
+            values[0].textContent = stats.total_unsur;
+            values[1].textContent = stats.rata_jari_jari;
+            values[2].textContent = stats.unsur_terelektronegatif;
+            values[3].textContent = stats.golongan_terbanyak;
+            
+            const chartRes = await fetch('/api/grafik');
+            const charts = await chartRes.json();
+            Plotly.newPlot('chart1', JSON.parse(charts.grafik_jari_jari).data, JSON.parse(charts.grafik_jari_jari).layout);
+            Plotly.newPlot('chart2', JSON.parse(charts.grafik_elektronegativitas).data, JSON.parse(charts.grafik_elektronegativitas).layout);
+            Plotly.newPlot('chart3', JSON.parse(charts.grafik_golongan).data, JSON.parse(charts.grafik_golongan).layout);
+        }
+        loadData();
+        setInterval(loadData, 60000);
+    </script>
+</body>
+</html>
